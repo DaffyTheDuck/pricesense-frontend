@@ -1,65 +1,88 @@
-import Image from "next/image";
+'use client'
+import { useState } from 'react'
+import PromotionForm from '@/components/PromotionForm'
+import AnalysisResult from '@/components/AnalysisResult'
+import SimilarPromos from '@/components/SimilarPromos'
+import PromotionChat from '@/components/PromotionChat'
 
-export default function Home() {
+export default function HomePage() {
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [lastPayload, setLastPayload] = useState(null)
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div style={{ display: 'flex', minHeight: 'calc(100vh - 65px)' }}>
+
+      {/* Left Panel */}
+      <div style={{ width: 380, flexShrink: 0, borderRight: '1px solid #252a38', overflowY: 'auto' }}>
+        <PromotionForm
+          onResult={setResult}
+          onLoading={setLoading}
+          onPayload={setLastPayload}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+
+      {/* Right Panel */}
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+
+        {/* Loading */}
+        {loading && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 24, padding: 64 }}>
+            <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 40 }}>
+              {[0,1,2,3,4].map(i => (
+                <div key={i} style={{
+                  width: 6, borderRadius: 3, background: '#4fffb0',
+                  animation: `barPulse 1s ease-in-out infinite`,
+                  animationDelay: `${i * 0.1}s`, height: 10
+                }} />
+              ))}
+            </div>
+            <div style={{ fontFamily: "'Fraunces', serif", fontSize: 20, color: '#6b7491', fontWeight: 300 }}>
+              Modeling your promotion…
+            </div>
+            <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 12, color: '#6b7491', textAlign: 'center', lineHeight: 2 }}>
+              Estimating price elasticity...<br/>
+              Calculating cannibalization risk...<br/>
+              Projecting incremental margin...
+            </div>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && !result && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 16, padding: 64, textAlign: 'center' }}>
+            <div style={{ fontSize: 40, marginBottom: 8 }}>📊</div>
+            <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: 22, fontWeight: 300, color: '#e8ecf5' }}>
+              Your analysis will appear here
+            </h3>
+            <p style={{ fontSize: 13, color: '#6b7491', lineHeight: 1.7, maxWidth: 280 }}>
+              Fill in your promotion details on the left and click "Analyze Promotion" to get your AI-powered recommendation.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginTop: 24, width: '100%', maxWidth: 480 }}>
+              {[
+                { icon: '🧠', title: 'AI Powered', desc: 'Llama 3.3 70B via Groq' },
+                { icon: '🔍', title: 'Vector Search', desc: 'Finds similar past promos' },
+                { icon: '💾', title: 'Auto Saved', desc: 'Every analysis persisted' },
+              ].map((f, i) => (
+                <div key={i} style={{ padding: 16, borderRadius: 12, background: '#13161d', border: '1px solid #252a38', textAlign: 'center' }}>
+                  <div style={{ fontSize: 24, marginBottom: 8 }}>{f.icon}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#e8ecf5', marginBottom: 4 }}>{f.title}</div>
+                  <div style={{ fontSize: 11, color: '#6b7491' }}>{f.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Results */}
+        {!loading && result && (
+          <>
+            <AnalysisResult result={result} />
+            <SimilarPromos payload={lastPayload} currentId={result.id} />
+            <PromotionChat result={result} payload={lastPayload} />
+          </>
+        )}
+      </div>
     </div>
-  );
+  )
 }
