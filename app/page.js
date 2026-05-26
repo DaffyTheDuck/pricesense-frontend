@@ -60,7 +60,7 @@ export default function HomePage() {
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginTop: 24, width: '100%', maxWidth: 480 }}>
               {[
-                { icon: '🧠', title: 'AI Powered', desc: 'Llama 3.3 70B via Groq' },
+                { icon: '🧠', title: 'AI Powered', desc: 'GPT-OSS' },,
                 { icon: '🔍', title: 'Vector Search', desc: 'Finds similar past promos' },
                 { icon: '💾', title: 'Auto Saved', desc: 'Every analysis persisted' },
               ].map((f, i) => (
